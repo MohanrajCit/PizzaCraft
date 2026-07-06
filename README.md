@@ -9,7 +9,7 @@
 ## ✨ Features
 
 ### 👤 User Experience
-- **Advanced Authentication:** Secure JWT-based login, registration, email verification, and password reset functionalities.
+- **Advanced Authentication:** Secure JWT-based login, registration, and password reset functionalities.
 - **Interactive Pizza Builder:** Build your masterpiece step-by-step (Base, Sauce, Cheese, Veggies, Meats) with live dynamic pricing.
 - **Real-Time Order Tracking:** Watch your pizza transition from *"In Kitchen"* to *"Delivered"* live without refreshing the page (Powered by Socket.IO).
 - **Secure Payments:** Integrated with Razorpay for seamless and secure checkout experiences.
@@ -116,10 +116,7 @@ The application will be accessible at `http://localhost:5173`.
 ---
 
 ## 🔐 Default Admin Account
-Upon starting the backend server, the application automatically seeds the database with a master admin account using the email specified in `ADMIN_EMAIL`.
-
-- **Email:** `mohanmurugan1511@gmail.com` (or your configured `.env` email)
-- **Password:** `Admin@123`
+Upon starting the backend server, the application automatically seeds the database with a master admin account.
 
 ---
 
