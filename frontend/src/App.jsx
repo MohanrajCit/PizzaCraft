@@ -14,7 +14,6 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/user/Dashboard';
@@ -37,7 +36,7 @@ function App() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user?.id) {
       dispatch(fetchCart());
       connectSocket();
       
@@ -73,7 +72,7 @@ function App() {
         disconnectSocket();
       };
     }
-  }, [isAuthenticated, user, dispatch]);
+  }, [isAuthenticated, user?.id, user?.role, dispatch]);
 
   if (loading) {
     return (
@@ -92,7 +91,6 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to={user?.role === 'admin' ? '/admin/dashboard' : '/dashboard'} replace />} />
           <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to={user?.role === 'admin' ? '/admin/dashboard' : '/dashboard'} replace />} />
-          <Route path="/verify-email/:token" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
 

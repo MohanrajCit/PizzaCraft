@@ -84,7 +84,7 @@ const Dashboard = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
         {[
-          { label: 'Account Status', value: 'Verified ✓', color: 'text-green-600', bg: 'bg-green-100', icon: '✅' },
+          { label: 'Account Status', value: 'Active ✓', color: 'text-green-600', bg: 'bg-green-100', icon: '✅' },
           { label: 'Total Orders', value: recentOrders.length > 0 ? recentOrders.length + '+' : '0', color: 'text-orange-600', bg: 'bg-orange-100', icon: '📦' },
           { label: 'Ingredients Available', value: totalVarieties ? `${totalVarieties} items` : '...', color: 'text-purple-600', bg: 'bg-purple-100', icon: '🧑‍🍳' },
         ].map((card, i) => (

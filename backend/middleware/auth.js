@@ -22,10 +22,6 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'User not found' });
     }
 
-    if (!user.isVerified && process.env.NODE_ENV !== 'development') {
-      return res.status(403).json({ success: false, message: 'Please verify your email first' });
-    }
-
     req.user = user;
     next();
   } catch (error) {

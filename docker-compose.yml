@@ -1,0 +1,43 @@
+# PizzaCraft — full stack (Express API + React SPA).
+# MongoDB is hosted on Atlas, so there is no database container here;
+# the backend reads MONGO_URI from backend/.env.
+#
+#   docker compose up --build
+#
+# Frontend:  http://localhost:5173
+# API:       http://localhost:5000/api/health
+
+services:
+  backend:
+    build: ./backend
+    container_name: pizzacraft-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      # PORT the server listens on (also exposed below)
+      PORT: 5000
+      # Must match the URL the browser loads the frontend from, otherwise
+      # CORS + Socket.IO connections from the SPA are rejected.
+      CLIENT_URL: http://localhost:5173
+    ports:
+      # Exposed to the host because the SPA's Socket.IO client connects
+      # directly to http://localhost:5000.
+      - "5000:5000"
+    networks:
+      - pizzacraft
+
+  frontend:
+    build: ./frontend
+    container_name: pizzacraft-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    networks:
+      - pizzacraft
+
+networks:
+  pizzacraft:
+    driver: bridge

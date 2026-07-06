@@ -25,9 +25,23 @@ import popularPizzaRoutes from './routes/popularPizzaRoutes.js';
 const app = express();
 const httpServer = createServer(app);
 
+// CLIENT_URL may be a single origin or a comma-separated list (prod + preview URLs).
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+// Allow requests with no Origin (curl, health checks, same-origin) and any whitelisted origin.
+const corsOrigin = (origin, callback) => {
+  if (!origin || allowedOrigins.includes(origin)) {
+    return callback(null, true);
+  }
+  return callback(new Error(`CORS: origin ${origin} not allowed`));
+};
+
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5174',
+    origin: allowedOrigins,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -36,9 +50,13 @@ const io = new Server(httpServer, {
 app.set('io', io);
 setupSocket(io);
 
+// Render (and most PaaS) terminate TLS at a proxy; trust it so secure cookies are sent
+// and req.ip/rate-limiting see the real client address.
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5174', credentials: true }));
+app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

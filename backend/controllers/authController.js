@@ -1,17 +1,25 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import User from '../models/User.js';
-import { sendVerificationEmail, sendResetPasswordEmail } from '../utils/email.js';
+import { sendResetPasswordEmail } from '../utils/email.js';
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Cross-site cookies (Vercel frontend + Render backend are different sites) require
+// SameSite=None and Secure. In local dev, SameSite=Lax over http is fine.
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? 'none' : 'lax',
+};
+
 const setTokenCookie = (res, token) => {
   res.cookie('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...cookieOptions,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 };
@@ -30,26 +38,16 @@ export const register = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Email already registered' });
     }
 
-    const verificationToken = crypto.randomBytes(32).toString('hex');
-    const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-    const isDev = process.env.NODE_ENV === 'development';
-
     const user = await User.create({
       name,
       email,
       password,
       phone: phone || '',
-      verificationToken,
-      verificationTokenExpiry,
-      isVerified: isDev,
     });
-
-    await sendVerificationEmail(email, name, verificationToken);
 
     res.status(201).json({
       success: true,
-      message: 'Registration successful! Please check your email to verify your account.',
+      message: 'Registration successful! You can now log in.',
       user: {
         id: user._id,
         name: user.name,
@@ -80,10 +78,6 @@ export const login = async (req, res, next) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    if (!user.isVerified && process.env.NODE_ENV !== 'development') {
-      return res.status(403).json({ success: false, message: 'Please verify your email before logging in' });
-    }
-
     const token = generateToken(user._id);
     setTokenCookie(res, token);
 
@@ -100,31 +94,6 @@ export const login = async (req, res, next) => {
         address: user.address,
       },
     });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// GET /api/auth/verify-email/:token
-export const verifyEmail = async (req, res, next) => {
-  try {
-    const { token } = req.params;
-
-    const user = await User.findOne({
-      verificationToken: token,
-      verificationTokenExpiry: { $gt: Date.now() },
-    });
-
-    if (!user) {
-      return res.status(400).json({ success: false, message: 'Invalid or expired verification link' });
-    }
-
-    user.isVerified = true;
-    user.verificationToken = null;
-    user.verificationTokenExpiry = null;
-    await user.save();
-
-    res.status(200).json({ success: true, message: 'Email verified successfully! You can now log in.' });
   } catch (error) {
     next(error);
   }
@@ -193,7 +162,8 @@ export const resetPassword = async (req, res, next) => {
 
 // POST /api/auth/logout
 export const logout = async (req, res) => {
-  res.cookie('token', '', { httpOnly: true, expires: new Date(0) });
+  // Clear-cookie attributes must match the ones used when setting it, or the browser keeps it.
+  res.cookie('token', '', { ...cookieOptions, expires: new Date(0) });
   res.status(200).json({ success: true, message: 'Logged out successfully' });
 };
 

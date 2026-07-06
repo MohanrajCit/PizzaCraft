@@ -1,0 +1,34 @@
+# Render Blueprint for the PizzaCraft backend (Express + Socket.IO API).
+# Deploy: New > Blueprint > point at this repo. Render reads this file.
+# The frontend deploys separately to Vercel (see frontend/vercel.json).
+services:
+  - type: web
+    name: pizzacraft-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    # Render injects PORT automatically; server.js reads process.env.PORT.
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Comma-separated allowed origins: your Vercel prod URL (+ preview URLs if needed).
+      # e.g. https://pizzacraft.vercel.app
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGO_URI
+        sync: false
+      # Auto-generate a strong secret on first deploy (or set sync:false to supply your own).
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false

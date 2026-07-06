@@ -19,7 +19,6 @@ const seedAdmin = async () => {
         email: adminEmail,
         password: 'Admin@123',
         role: 'admin',
-        isVerified: true
       });
       await admin.save();
       console.log('✅ Seed admin created successfully');

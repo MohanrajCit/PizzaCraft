@@ -118,7 +118,7 @@ The application will be accessible at `http://localhost:5173`.
 ## 🔐 Default Admin Account
 Upon starting the backend server, the application automatically seeds the database with a master admin account using the email specified in `ADMIN_EMAIL`.
 
-- **Email:** `mohanrajmcse2024@gmail.com` (or your configured `.env` email)
+- **Email:** `mohanmurugan1511@gmail.com` (or your configured `.env` email)
 - **Password:** `Admin@123`
 
 ---

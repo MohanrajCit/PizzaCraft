@@ -22,7 +22,6 @@ const checkAdmin = async () => {
         email: 'admin@pizzacraft.com',
         password: 'Admin@123',
         role: 'admin',
-        isVerified: true
       });
       await admin.save();
       console.log('--- EXACT MONGODB ADMIN DOCUMENT ---');

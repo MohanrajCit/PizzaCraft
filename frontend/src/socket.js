@@ -1,6 +1,8 @@
 import { io } from 'socket.io-client';
 
-const URL = 'http://localhost:5000'; // Make sure this matches backend PORT
+// In production set VITE_SOCKET_URL to the backend origin (e.g. https://pizzacraft-api.onrender.com).
+// In dev it falls back to the local backend port.
+const URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
 export const socket = io(URL, {
   autoConnect: false,

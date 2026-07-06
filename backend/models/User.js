@@ -39,18 +39,6 @@ const userSchema = new mongoose.Schema(
       state: { type: String, default: '' },
       zipCode: { type: String, default: '' },
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    verificationToken: {
-      type: String,
-      default: null,
-    },
-    verificationTokenExpiry: {
-      type: Date,
-      default: null,
-    },
     resetPasswordToken: {
       type: String,
       default: null,
@@ -79,8 +67,6 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
-  delete obj.verificationToken;
-  delete obj.verificationTokenExpiry;
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpiry;
   return obj;

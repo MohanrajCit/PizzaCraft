@@ -4,45 +4,6 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 const FROM_EMAIL = 'PizzaCraft <onboarding@resend.dev>';
 
-export const sendVerificationEmail = async (email, name, token) => {
-  try {
-    const verifyUrl = `${process.env.CLIENT_URL}/verify-email/${token}`;
-
-    const { data, error } = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: [email],
-      subject: '🍕 Verify Your PizzaCraft Account',
-      html: `
-        <div style="font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 16px; overflow: hidden;">
-          <div style="background: linear-gradient(135deg, #f97316 0%, #ef4444 100%); padding: 40px 30px; text-align: center;">
-            <h1 style="color: white; margin: 0; font-size: 32px;">🍕 PizzaCraft</h1>
-            <p style="color: rgba(255,255,255,0.9); margin-top: 8px;">Welcome aboard!</p>
-          </div>
-          <div style="padding: 40px 30px; color: #e0e0e0;">
-            <h2 style="color: #f97316; margin-top: 0;">Hey ${name}! 👋</h2>
-            <p style="line-height: 1.6;">Thanks for joining PizzaCraft! Please verify your email to start ordering amazing pizzas.</p>
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${verifyUrl}" style="background: linear-gradient(135deg, #f97316, #ef4444); color: white; padding: 14px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; display: inline-block;">Verify My Email</a>
-            </div>
-            <p style="color: #999; font-size: 13px;">This link expires in 24 hours. If you didn't create an account, ignore this email.</p>
-          </div>
-        </div>
-      `,
-    });
-
-    if (error) {
-      console.error('❌ Verification email error:', error);
-      return false;
-    }
-
-    console.log('✅ Verification email sent:', data?.id);
-    return true;
-  } catch (error) {
-    console.error('❌ Send verification email failed:', error.message);
-    return false;
-  }
-};
-
 export const sendResetPasswordEmail = async (email, name, token) => {
   try {
     const resetUrl = `${process.env.CLIENT_URL}/reset-password/${token}`;
